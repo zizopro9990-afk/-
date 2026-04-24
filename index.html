@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نور الإسلام - النسخة المظلمة الاحترافية</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.clouds.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Tajawal', 'sans-serif'] },
+                    colors: { 
+                        primary: '#14b8a6', 
+                        secondary: '#0d9488',
+                        darkBg: '#0f172a',
+                        cardBg: '#1e293b'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { background-color: #0f172a; color: #f1f5f9; overflow-x: hidden; padding-bottom: 100px; }
+        .glass-nav { background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(20, 184, 166, 0.2); }
+        #hero-canvas { height: 450px; width: 100%; position: relative; }
+        .custom-card { background: #1e293b; transition: all 0.3s ease; border: 1px solid rgba(255,255,255,0.05); }
+        .custom-card:hover { transform: translateY(-5px); border-color: #14b8a6; }
+        .quran-text { font-family: 'Amiri', serif; line-height: 2.5; font-size: 1.5rem; }
+        
+        /* Custom Scrollbar for Devs */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #14b8a6; border-radius: 10px; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <nav class="glass-nav fixed w-full z-[1001] top-0">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
+            <div class="flex items-center space-x-3 space-x-reverse">
+                <div class="p-2 bg-primary rounded-xl text-white shadow-lg shadow-teal-900/20">
+                    <i class="fa-solid fa-moon text-2xl"></i>
+                </div>
+                <span class="font-bold text-2xl tracking-tight">نور الإسلام</span>
+            </div>
+            <div class="hidden md:flex items-center space-x-8 space-x-reverse">
+                <a href="#quran-audio" class="hover:text-primary transition-colors font-medium">الاستماع</a>
+                <a href="#quran-read" class="hover:text-primary transition-colors font-medium">المصحف المكتوب</a>
+                <a href="#prayer-times" class="hover:text-primary transition-colors font-medium">المواقيت</a>
+            </div>
+        </div>
+    </nav>
+
+    <header id="hero-canvas" class="mt-20 flex items-center justify-center text-center">
+        <div class="relative z-10 px-4" data-aos="fade-up">
+            <h1 class="text-4xl md:text-6xl font-black mb-4">سكينة وطمأنينة</h1>
+            <p class="text-teal-400 font-medium text-lg">بوابتك الروحانية في عالم رقمي متسارع</p>
+            
+            <div id="quick-prayer" class="mt-8 grid grid-cols-5 gap-2 md:gap-4 max-w-2xl mx-auto bg-slate-900/50 p-4 rounded-2xl backdrop-blur-md border border-white/5">
+                </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-6 py-16 space-y-24">
+
+        <section id="quran-audio" class="scroll-mt-28">
+            <div class="mb-10" data-aos="fade-right">
+                <h2 class="text-3xl font-bold border-r-4 border-primary pr-4">المصحف المرتل</h2>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+                <div class="space-y-6">
+                    <select id="reciterSelect" class="w-full bg-cardBg border border-slate-700 rounded-xl p-4 outline-none focus:border-primary transition-all text-white">
+                        <option value="">اختر القارئ...</option>
+                    </select>
+                    <select id="surahSelect" class="w-full bg-cardBg border border-slate-700 rounded-xl p-4 outline-none focus:border-primary transition-all text-white" disabled>
+                        <option value="">اختر السورة...</option>
+                    </select>
+                </div>
+                <div id="playerContainer" class="hidden">
+                    <div class="bg-gradient-to-br from-teal-900/20 to-slate-800 p-8 rounded-3xl border border-teal-500/30 text-center">
+                        <i class="fa-solid fa-compact-disc fa-spin text-primary text-5xl mb-4"></i>
+                        <h3 id="currentSurahName" class="text-xl font-bold mb-6"></h3>
+                        <audio id="audioPlayer" controls class="w-full"></audio>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="quran-read" class="scroll-mt-28">
+            <div class="mb-10 flex justify-between items-center" data-aos="fade-right">
+                <h2 class="text-3xl font-bold border-r-4 border-primary pr-4">المصحف المكتوب</h2>
+                <select id="surahReadSelect" class="bg-cardBg border border-slate-700 rounded-lg p-2 text-sm outline-none">
+                    <option value="1">الفاتحة</option>
+                </select>
+            </div>
+            <div id="quranTextContent" class="bg-cardBg p-10 rounded-3xl border border-white/5 shadow-2xl min-h-[400px] text-center quran-text">
+                اختر سورة لبدء القراءة...
+            </div>
+        </section>
+
+    </main>
+
+    <div class="fixed bottom-0 left-0 w-full bg-slate-900/95 backdrop-blur-xl border-t border-white/10 z-[2000] p-4 shadow-2xl">
+        <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-4">
+            <div class="flex items-center gap-4">
+                <div class="hidden sm:block">
+                    <p class="text-[10px] uppercase tracking-widest text-teal-500 font-bold">التاريخ الهجري</p>
+                    <p id="hijriDate" class="text-sm font-medium"></p>
+                </div>
+                <div class="h-8 w-px bg-white/10 hidden sm:block"></div>
+                <div>
+                    <p class="text-[10px] uppercase tracking-widest text-teal-500 font-bold">الصلاة القادمة</p>
+                    <p id="nextPrayer" class="text-sm font-bold tracking-tighter">جاري الحساب...</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="updateTasbih()" class="bg-primary hover:bg-secondary px-6 py-2 rounded-full font-bold flex items-center gap-2 transition-all active:scale-95">
+                    <span>سبّح</span>
+                    <span id="tasbihCount" class="bg-black/20 px-2 py-0.5 rounded text-xs">0</span>
+                </button>
+                <button onclick="resetTasbih()" class="p-2 text-slate-400 hover:text-white"><i class="fa-solid fa-rotate-right"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({ duration: 800 });
+
+        // Vanta Dark Clouds
+        VANTA.CLOUDS({
+            el: "#hero-canvas",
+            mouseControls: true,
+            backgroundColor: 0x0f172a,
+            skyColor: 0x1e293b,
+            cloudColor: 0x334155,
+            cloudShadowColor: 0x020617,
+            sunColor: 0x14b8a6,
+            sunGlareColor: 0x0d9488,
+            sunlightColor: 0x0d9488,
+            speed: 1.0
+        });
+
+        // Quran Audio Logic
+        const reciterSelect = document.getElementById('reciterSelect');
+        const surahSelect = document.getElementById('surahSelect');
+        const audioPlayer = document.getElementById('audioPlayer');
+        
+        async function loadQuranData() {
+            try {
+                // Load Reciters
+                const recRes = await axios.get('https://www.mp3quran.net/api/v3/reciters?language=ar');
+                recRes.data.reciters.slice(0, 50).forEach(r => {
+                    const opt = document.createElement('option');
+                    opt.value = r.id;
+                    opt.textContent = r.name;
+                    opt.dataset.server = r.moshaf[0].server;
+                    opt.dataset.surahList = r.moshaf[0].surah_list;
+                    reciterSelect.appendChild(opt);
+                });
+
+                // Load Surah Names for Selects
+                const surahRes = await axios.get('https://api.alquran.cloud/v1/surah');
+                surahRes.data.data.forEach(s => {
+                    const opt = document.createElement('option');
+                    opt.value = s.number;
+                    opt.textContent = s.name;
+                    document.getElementById('surahReadSelect').appendChild(opt);
+                });
+            } catch (e) { console.error("API Error"); }
+        }
+
+        reciterSelect.onchange = (e) => {
+            const opt = e.target.options[e.target.selectedIndex];
+            if(!opt.value) return;
+            surahSelect.disabled = false;
+            surahSelect.innerHTML = '<option value="">اختر السورة...</option>';
+            const list = opt.dataset.surahList.split(',');
+            list.forEach(id => {
+                const sOpt = document.createElement('option');
+                sOpt.value = id.padStart(3, '0');
+                sOpt.textContent = `سورة رقم ${id}`; // Simplified for performance
+                sOpt.dataset.server = opt.dataset.server;
+                surahSelect.appendChild(sOpt);
+            });
+        };
+
+        surahSelect.onchange = (e) => {
+            const opt = e.target.options[e.target.selectedIndex];
+            audioPlayer.src = `${opt.dataset.server}${opt.value}.mp3`;
+            document.getElementById('playerContainer').classList.remove('hidden');
+            document.getElementById('currentSurahName').textContent = opt.text;
+            audioPlayer.play();
+        };
+
+        // Written Quran Logic
+        document.getElementById('surahReadSelect').onchange = async (e) => {
+            const container = document.getElementById('quranTextContent');
+            container.innerHTML = 'جاري التحميل...';
+            const res = await axios.get(`https://api.alquran.cloud/v1/surah/${e.target.value}`);
+            const ayahs = res.data.data.ayahs.map(a => `<span class="inline-block mb-2">${a.text} <b class="text-primary text-sm inline-flex items-center justify-center w-8 h-8 border border-primary rounded-full mx-2">${a.numberInSurah}</b></span>`).join(' ');
+            container.innerHTML = ayahs;
+        };
+
+        // Prayer Times (Cairo Default)
+        async function getPrayerTimes() {
+            try {
+                const res = await axios.get('https://api.aladhan.com/v1/timingsByCity?city=Cairo&country=Egypt&method=5');
+                const t = res.data.data.timings;
+                const quick = document.getElementById('quick-prayer');
+                const prayers = { 'Fajr': 'الفجر', 'Dhuhr': 'الظهر', 'Asr': 'العصر', 'Maghrib': 'المغرب', 'Isha': 'العشاء' };
+                
+                quick.innerHTML = Object.entries(prayers).map(([key, name]) => `
+                    <div class="text-center p-2">
+                        <p class="text-[10px] text-teal-400 mb-1">${name}</p>
+                        <p class="font-bold text-sm">${t[key]}</p>
+                    </div>
+                `).join('');
+
+                document.getElementById('hijriDate').innerText = res.data.data.date.hijri.day + ' ' + res.data.data.date.hijri.month.ar + ' ' + res.data.data.date.hijri.year;
+                
+                // Simple Next Prayer Logic
+                document.getElementById('nextPrayer').innerText = "المغرب " + t['Maghrib']; // Static for now, can be dynamic
+            } catch (e) { console.error("Prayer API Error"); }
+        }
+
+        // Tasbih Counter
+        let count = 0;
+        function updateTasbih() {
+            count++;
+            document.getElementById('tasbihCount').innerText = count;
+            if (navigator.vibrate) navigator.vibrate(50);
+        }
+        function resetTasbih() { count = 0; document.getElementById('tasbihCount').innerText = 0; }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadQuranData();
+            getPrayerTimes();
+        });
+    </script>
+</body>
+</html>
